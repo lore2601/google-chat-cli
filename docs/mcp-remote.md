@@ -7,7 +7,7 @@ If your client runs on your own computer, you do not need this: [the local mode]
 - [Read this first](#read-this-first)
 - [Try it on your computer](#try-it-on-your-computer)
 - [Put it on a server](#put-it-on-a-server)
-- [Credentials on the server](#credentials-on-the-server)
+- [Whose credentials](#whose-credentials)
 - [Authentication](#authentication)
 - [Connect a client](#connect-a-client)
 - [Reference](#reference)
@@ -15,15 +15,15 @@ If your client runs on your own computer, you do not need this: [the local mode]
 
 ## Read this first
 
-**One server, one person.** Every call uses the credentials stored on the server. Whoever can call the tools acts as you: it reads your chats and, unless you prevent it, sends messages in your name. Do not share a server with colleagues; each person runs their own.
+**The server never uses stored credentials.** Each person signs in with their own Google account and reads only their own chats. This is enforced in the code, and tested: logins saved on that machine, in files or in variables, are not passed to the commands, and every call starts from an empty directory.
 
-Because of that:
+Also:
 
-- Without authentication the server only listens on your computer. It refuses to start on any other address, or with a public URL.
+- Without Google sign-in the server does not start, not even on your computer.
 - Start with `--read-only`, as in the examples below. Leave it out only when you want to write from remote clients too: writes still need `yes=true` and follow the same policy, but it is the client that decides whether to ask you.
 - Use HTTPS. The server itself speaks plain HTTP and expects a reverse proxy, or your hosting platform, to add TLS.
-- The server holds your credentials, so protect it like the computer you use every day.
-- If this is a work account, ask your administrator whether company chats may pass through a server of yours.
+- While people are connected, the server keeps their Google tokens, encrypted, in `/data`, and the key is on the same machine. Whoever controls the machine could use them: choose it accordingly. If no token may leave your computer, use [the local mode](mcp.md).
+- With a work account, ask your administrator whether company chats may pass through a server of yours.
 
 ## Try it on your computer
 
@@ -32,7 +32,7 @@ pipx install --force "google-chat-cli[remote]"
 gchat mcp --http
 ```
 
-This serves `http://127.0.0.1:8000/mcp`, without authentication, to programs on this computer only. `http://127.0.0.1:8000/health` answers `{"status":"ok"}`.
+It needs the Google settings [below](#authentication) even here; use `GCHAT_MCP_PUBLIC_URL=http://localhost:8000` and add `http://localhost:8000/auth/callback` to the redirect URIs. The address is then `http://localhost:8000/mcp`.
 
 ## Put it on a server
 
@@ -42,8 +42,10 @@ You need a machine with Docker and a domain name that points to it. The reposito
 
 ```bash
 GCHAT_MCP_PUBLIC_URL=https://gchat.example.com
-# the output of: openssl rand -hex 32
-GCHAT_MCP_TOKEN=...
+GCHAT_MCP_OAUTH=google
+GCHAT_MCP_OAUTH_CLIENT_ID=...
+GCHAT_MCP_OAUTH_CLIENT_SECRET=...
+GCHAT_MCP_ALLOWED_USERS=you@example.com
 GCHAT_ALLOW_DM_WRITE=0
 ```
 
@@ -82,50 +84,36 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST https://gchat.example.com/mcp  
 
 **Without Docker:** install the `remote` extra as above, set the same variables, run `gchat mcp --http` under systemd or similar, and point your reverse proxy at `127.0.0.1:8000`.
 
-**On a hosting platform** (Cloud Run, Fly.io, Render...): deploy the `Dockerfile`, add the arguments `--port N` if the platform expects a port other than 8000, and store the variables as secrets. You need one persistent disk on `/data` if the CLI or OAuth keeps state there, and a single instance: the protection against duplicate writes works within one process. Health checks must send your public name, or `localhost`, as `Host`.
+**On a hosting platform** (Cloud Run, Fly.io, Render...): deploy the `Dockerfile`, add the arguments `--port N` if the platform expects a port other than 8000, and store the variables as secrets. You need one persistent disk on `/data`, or people must sign in again after each restart, and a single instance. Health checks must send your public name, or `localhost`, as `Host`.
 
-**Several of these CLIs on one machine:** give each its own name (`gchat.example.com`, `other.example.com`) and its own token.
+**Several of these CLIs on one machine:** give each its own name (`gchat.example.com`, `other.example.com`).
 
-## Credentials on the server
+## Whose credentials
 
-Sign in on your computer, with the fewest permissions you need, then copy the token:
-
-```bash
-gchat auth login --scopes readonly
-docker compose exec -T gchat sh -c 'umask 077; mkdir -p ~/.config/gchat; cat > ~/.config/gchat/token.json' \
-  < ~/.config/gchat/token.json
-docker compose exec gchat gchat auth status
-```
-
-`docker compose cp` does not work here: the file would belong to root and the server could not read it.
-
-If you store the token in the system keyring there is no such file: sign in once with the file storage instead. The server renews the token by itself. If your Google OAuth client is in *Testing* mode, Google ends the login every 7 days and you must copy a new one.
-
-To run any command of the CLI on the server, use `docker compose exec gchat gchat ...`.
+Those of the person who signs in, and nobody else's. Do not run `gchat auth login` on the server or copy a `token.json` there: they would not be used. The Google token of each caller is passed to the command for that call only.
 
 ## Authentication
 
-Choose one, or set both: then either is accepted.
+Each person signs in with Google. That login says who they are and gives the server access to **their** chats, and only theirs. There is no shared token: the server refuses to start with `GCHAT_MCP_TOKEN`, because a token does not say who is calling.
 
-### A token
-
-`GCHAT_MCP_TOKEN` is a secret of at least 32 characters that clients send as `Authorization: Bearer ...`. It is the simplest choice for Claude Code, Codex, Antigravity, Gemini CLI, Cursor and VS Code. To revoke it, change it and restart.
-
-### Sign in with Google or GitHub
-
-claude.ai and ChatGPT expect an OAuth login. The server offers one and lets in **only the accounts you list**; anyone else can sign in with Google or GitHub, but every call is refused.
+The server lets in **only the accounts you list**; anyone else can sign in with Google, but every call is refused.
 
 | Variable | Value |
 |---|---|
-| `GCHAT_MCP_OAUTH` | `google` or `github` |
+| `GCHAT_MCP_OAUTH` | `google` |
 | `GCHAT_MCP_OAUTH_CLIENT_ID`, `GCHAT_MCP_OAUTH_CLIENT_SECRET` | from the OAuth application you create, see below |
-| `GCHAT_MCP_ALLOWED_USERS` | Google: your e-mail address. GitHub: your user name or, better, your numeric id (`https://api.github.com/users/NAME`), which cannot pass to someone else if you rename the account. Separate several with commas |
+| `GCHAT_MCP_ALLOWED_USERS` | who may use the server, separated by commas. E-mail addresses, one by one |
 | `GCHAT_MCP_PUBLIC_URL` | the public address, `https://`, without a path |
 
-- **GitHub:** *Settings → Developer settings → OAuth Apps → New OAuth App*. Authorization callback URL: `https://gchat.example.com/auth/callback`.
-- **Google:** [Google Cloud console](https://console.cloud.google.com/auth/clients) → *Create client* → *Web application*. Authorized redirect URI: `https://gchat.example.com/auth/callback`. This is a new client, only for signing in to this server: do not reuse the Desktop client of `gchat auth login`, and Google Chat permissions are not involved.
+In a Google Cloud project where the Google Chat API and the Chat app are configured ([setup.md](setup.md), steps 1 to 3):
 
-The first time, the server shows a page that names the application asking for access. Approve it only if you have just started the connection yourself. The state of these logins is stored, encrypted, in `/data/fastmcp`. Removing an account from the list takes effect at the next restart.
+1. *Google Auth Platform → Data access*: add the permissions. With `--read-only`: `openid`, `userinfo.email` and those of the `readonly` preset. Without: those of the `default` preset, plus `chat.spaces.create`.
+2. *Audience*: choose **Internal** if you have Google Workspace, so that Google itself keeps out people of other organizations. With *External* in testing mode, add each person as a test user; Google then ends logins every 7 days.
+3. *Clients → Create client → Web application*. Authorized redirect URI: `https://gchat.example.com/auth/callback`. Do not reuse the Desktop client of `gchat auth login`.
+
+Everybody must accept all the permissions on Google's page, or access is refused. Adding or removing `--read-only` changes them, so everybody must then connect again. To withdraw access, use [your Google account](https://myaccount.google.com/connections).
+
+The first time, the server shows a page that names the application asking for access. Approve it only if you have just started the connection yourself. The state of these logins is stored, encrypted, in `/data/fastmcp`. Changes to the list take effect when the container is created again (`docker compose up -d`).
 
 ## Connect a client
 
@@ -134,57 +122,29 @@ The address is always `https://gchat.example.com/mcp`.
 ### Claude Code
 
 ```bash
-claude mcp add --scope user --transport http gchat https://gchat.example.com/mcp \
-  --header "Authorization: Bearer $GCHAT_MCP_TOKEN"
+claude mcp add --scope user --transport http gchat https://gchat.example.com/mcp
 ```
 
-With OAuth, leave out `--header`, then run `/mcp` in a session and choose to authenticate.
+Then run `/mcp` in a session and choose to authenticate.
 
 ### claude.ai, Claude Desktop and mobile
 
-Add a custom connector in the *Connectors* settings and paste the address; the sign-in page opens when you connect. Use OAuth: the form may also offer request headers for a token, but not everywhere. The connection starts from Anthropic's servers, so the address must be reachable from the internet. Reference: [authentication for connectors](https://claude.com/docs/connectors/building/authentication).
+Add a custom connector in the *Connectors* settings and paste the address; the Google sign-in opens when you connect. The connection starts from Anthropic's servers, so the address must be reachable from the internet. Reference: [authentication for connectors](https://claude.com/docs/connectors/building/authentication).
 
 ### ChatGPT
 
-Turn on developer mode in the settings, create a connector with the address above and choose OAuth. ChatGPT does not accept a fixed token. The menus change often and depend on the plan.
+Turn on developer mode in the settings, create a connector with the address above and choose OAuth. The menus change often and depend on the plan.
 
 ### OpenAI Codex
 
 ```bash
-export GCHAT_MCP_TOKEN=...
-codex mcp add gchat --url https://gchat.example.com/mcp --bearer-token-env-var GCHAT_MCP_TOKEN
+codex mcp add gchat --url https://gchat.example.com/mcp
+codex mcp login gchat
 ```
 
-Codex reads the variable each time it starts, so set it in your shell profile. With OAuth, leave out `--bearer-token-env-var` and run `codex mcp login gchat`.
+### Google Antigravity, Gemini CLI, Cursor, VS Code and others
 
-### Google Antigravity
-
-In `~/.gemini/config/mcp_config.json` (see [mcp.md](mcp.md#google-antigravity) about the location):
-
-```json
-{
-  "mcpServers": {
-    "gchat": {
-      "serverUrl": "https://gchat.example.com/mcp",
-      "headers": { "Authorization": "Bearer YOUR_TOKEN" }
-    }
-  }
-}
-```
-
-### Gemini CLI
-
-```bash
-gemini mcp add -s user --transport http -H "Authorization: Bearer $GCHAT_MCP_TOKEN" gchat https://gchat.example.com/mcp
-```
-
-### Cursor, VS Code and others
-
-- **Cursor** (`~/.cursor/mcp.json`): `"gchat": { "url": "https://gchat.example.com/mcp", "headers": { "Authorization": "Bearer YOUR_TOKEN" } }` inside `mcpServers`.
-- **VS Code** (`.vscode/mcp.json`): the same with `"type": "http"`, inside `servers`.
-- **Anything else:** transport "streamable HTTP", with a bearer token or OAuth.
-
-These files then contain the token: do not commit them.
+Use the address as a "streamable HTTP" server (`serverUrl` in Antigravity, `httpUrl` in Gemini CLI, `url` in Cursor and VS Code), without headers, and sign in when the client asks. It must support OAuth for remote servers.
 
 ## Reference
 
@@ -196,14 +156,15 @@ These files then contain the token: do not commit them.
 | `--read-only` | Expose only the reading tools, and block writes |
 | `--timeout SECONDS` | Stop a call after this long (default 120) |
 
-Secrets are read only from environment variables, because other users of a machine can see command lines. The commands that the server runs do not receive the `GCHAT_MCP_*` variables.
+Secrets are read only from environment variables, because other users of a machine can see command lines. The commands that the server runs receive neither the `GCHAT_MCP_*` variables nor any credential of the server: only the `GCHAT_READ_ONLY` and `GCHAT_ALLOW_*` limits and the policy in `config.toml`.
 
 ```
 client ──HTTPS──▶ reverse proxy ──HTTP──▶ gchat mcp --http ──child process──▶ gchat --format json <command>
                                           (authentication)
 ```
 
-- [`mcp_http.py`](../src/gchat_cli/mcp_http.py) adds FastMCP's HTTP transport and authentication; the tools and the way they run are those of [the local mode](mcp.md#how-it-works).
+- [`mcp_tools.py`](../src/gchat_cli/mcp_tools.py) (`REMOTE`) says what may pass to the commands: anything not listed is dropped.
+- [`mcp_http.py`](../src/gchat_cli/mcp_http.py) adds FastMCP's HTTP transport and authentication; the way tools run is that of [the local mode](mcp.md#how-it-works).
 - Sessions are stateless: clients do not need to reconnect after a restart.
 - With a public URL set, requests for other host names, or from other web origins, are refused.
 - At most eight commands run at the same time.
@@ -214,8 +175,8 @@ client ──HTTPS──▶ reverse proxy ──HTTP──▶ gchat mcp --http �
 |---|---|
 | `unsafeOrInvalidSetup` at start | The message says which variable is missing or wrong. |
 | `missingDependency` | Install the `remote` extra, not only `mcp`. |
-| `401` | The token is wrong, or the account that signed in is not in `GCHAT_MCP_ALLOWED_USERS`. |
+| `401` | You are not signed in, your address is not in `GCHAT_MCP_ALLOWED_USERS`, or you did not accept all the permissions on Google's page. |
 | `421 Misdirected Request` | The `Host` header is not the one of `GCHAT_MCP_PUBLIC_URL`. Fix the variable, or make the proxy pass the original host. |
 | `redirect_uri` error from Google or GitHub | The callback in their settings must be exactly your public URL followed by `/auth/callback`. |
-| `exitCode: 2` in a tool result | The login on the server is missing or expired: see [Credentials on the server](#credentials-on-the-server). |
+| `credentialsRequired`, or `exitCode: 2` | Connect again and sign in with Google. |
 | Long calls are cut off | Raise the read timeout of the proxy, and `--timeout`. |

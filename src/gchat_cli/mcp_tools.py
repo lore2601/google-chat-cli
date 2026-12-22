@@ -5,7 +5,7 @@ Every command must appear in ``TOOLS`` or, with the reason, in ``EXCLUDED`` (a t
 
 from __future__ import annotations
 
-from gchat_cli.mcp_server import Tool
+from gchat_cli.mcp_server import Remote, Tool
 
 READ_ONLY_ENV = "GCHAT_READ_ONLY"
 SERIAL_READS = False
@@ -60,6 +60,29 @@ TOOLS = (
     Tool("attachments get"),
     Tool("read-state get"),
     Tool("read-state mark-read", "write"),
+)
+
+_SCOPE = "https://www.googleapis.com/auth/"
+REMOTE = Remote(
+    prefixes=("GCHAT_",),
+    keep=("GCHAT_READ_ONLY", "GCHAT_ALLOW_DM_WRITE", "GCHAT_ALLOW_READ", "GCHAT_ALLOW_WRITE"),
+    private_dirs=("GCHAT_CONFIG_DIR",),
+    google_token_env="GCHAT_ACCESS_TOKEN",  # noqa: S106 - a variable name
+    google_scopes=(
+        f"{_SCOPE}chat.spaces.readonly",
+        f"{_SCOPE}chat.spaces.create",
+        f"{_SCOPE}chat.messages",
+        f"{_SCOPE}chat.memberships.readonly",
+        f"{_SCOPE}chat.messages.reactions",
+        f"{_SCOPE}chat.users.readstate",
+    ),
+    google_scopes_read_only=(
+        f"{_SCOPE}chat.spaces.readonly",
+        f"{_SCOPE}chat.messages.readonly",
+        f"{_SCOPE}chat.memberships.readonly",
+        f"{_SCOPE}chat.messages.reactions.readonly",
+        f"{_SCOPE}chat.users.readstate.readonly",
+    ),
 )
 
 EXCLUDED = {

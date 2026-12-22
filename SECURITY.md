@@ -21,10 +21,11 @@ Include steps to reproduce and the impact. You should get an answer within 7 day
   read-only mode, DM blocking), mandatory `--yes` and strict argument validation.
   Bypasses of these controls are in scope.
 - **Path traversal or terminal injection** through attachment names or message text.
-- **The remote MCP server** (`gchat mcp --http`, optional). It runs on a machine you choose and
-  gives whoever passes its authentication access to everything the tools can do: chats, and
-  sending messages as you. It refuses to listen beyond localhost without a token or OAuth, OAuth
-  admits only listed accounts, and its secrets are not passed to the commands. Ways around these
-  checks are in scope. See `docs/mcp-remote.md`.
+- **The remote MCP server** (`gchat mcp --http`, optional). It never uses credentials stored on
+  the server. Each caller signs in with Google and the server uses only that person's token;
+  those tokens are stored encrypted on the server while people are connected. It refuses to
+  listen beyond localhost without authentication, and OAuth admits only listed accounts. Ways
+  around these checks, and anything that lets one caller act as another, are in scope. See
+  `docs/mcp-remote.md`.
 
 Out of scope: issues in Google's APIs themselves, and a compromised local user account.
