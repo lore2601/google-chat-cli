@@ -19,6 +19,7 @@ client_secret*.json
 token.json
 credentials.json
 .env
+*.env
 
 # Editors / OS
 .idea/
