@@ -76,6 +76,7 @@ def _register() -> None:
         attachments,
         auth_cmd,
         config_cmd,
+        mcp_cmd,
         members,
         messages,
         reactions,
@@ -94,6 +95,7 @@ def _register() -> None:
         readstate,
         api,
         config_cmd,
+        mcp_cmd,
         schema,
     ):
         cli.add_command(module.group)

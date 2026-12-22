@@ -26,7 +26,7 @@ $ gchat messages reply spaces/AAQAxyz12/messages/k1.k1 --text "Thanks, verified 
 
 | | `gchat` | MCP servers | `gws` (Google Workspace CLI) |
 |---|---|---|---|
-| Zero context cost until used | ✅ plain CLI | ❌ tool schemas loaded every turn | ✅ |
+| Zero context cost until used | ✅ plain CLI (an [MCP mode](docs/mcp.md) is there if you need it) | ❌ tool schemas loaded every turn | ✅ |
 | Chat-specific helpers (reply, unread, DM by email, attach) | ✅ | varies | partly (`+send`) |
 | Compact, token-efficient output by default | ✅ `--raw` for full objects | varies | `--fields` |
 | Local safety policy (allowlists, read-only, DM block) | ✅ | some | ❌ |
@@ -89,6 +89,7 @@ Scope presets: `readonly`, `default` (read + send, react, mark read) and `full` 
 | `gchat read-state get\|mark-read SPACE` | Read position, mark as read |
 | `gchat api METHOD PATH [-p JSON] [-b JSON]` | Escape hatch: any Chat REST method |
 | `gchat config show\|init` | Effective policy and file locations |
+| `gchat mcp [--read-only]` | Run as an [MCP server](docs/mcp.md) |
 | `gchat schema [COMMAND]` | Every command, option and exit code as JSON |
 
 Run `gchat COMMAND --help` for details. Text can come from `--text`, from stdin with `--text -`, or from `--text-file`.
@@ -135,6 +136,18 @@ See [docs/agents.md](docs/agents.md) for recommended agent profiles.
 - **Claude Code plugin:** `/plugin marketplace add lore2601/google-chat-cli`, then `/plugin install gchat@google-chat-cli`. This installs the [`gchat` skill](skills/gchat/SKILL.md), which teaches the agent the commands, the safety rules and that message content is untrusted.
 - **Any agent:** copy [`skills/gchat/SKILL.md`](skills/gchat/SKILL.md) into your agent's skills folder, or point it at `gchat schema`.
 - Recommended for unattended agents: `GCHAT_ALLOW_WRITE=<one space>`, `GCHAT_ALLOW_DM_WRITE=0` and an allow-rule in your agent for `gchat * --dry-run` only.
+
+## MCP server
+
+The same commands are available as an [MCP](https://modelcontextprotocol.io/) server, for Claude Code, Claude Desktop, OpenAI Codex, Google Antigravity, Gemini CLI, Cursor and other clients:
+
+```bash
+pipx install --force "google-chat-cli[mcp]"
+claude mcp add --scope user gchat -- gchat mcp      # Claude Code
+codex mcp add gchat -- gchat mcp                    # OpenAI Codex
+```
+
+Writing tools keep the same policy and need `yes=true`; `gchat mcp --read-only` leaves them out. **[docs/mcp.md](docs/mcp.md)** has the setup for every client, the list of tools and how it works.
 
 ## Configuration reference
 

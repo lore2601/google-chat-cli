@@ -2,7 +2,9 @@
 
 `gchat` is designed to be driven by coding agents such as Claude Code, Gemini CLI, Codex and Cursor. Each one runs shell commands, reads JSON and acts on it. This page covers how to wire it up safely.
 
-## Why a CLI instead of an MCP server?
+## CLI or MCP server?
+
+`gchat` can also run as an MCP server: see [mcp.md](mcp.md). Use that for clients without a shell. For coding agents the plain CLI has some advantages:
 
 - **No standing context cost.** MCP tool schemas are sent to the model on every turn. A CLI costs nothing until the agent runs it, and `gchat schema` gives a complete description on demand.
 - **Composable.** Output pipes into `jq` and files, and the agent can combine `gchat` with `git`, `gh`, `glab` and other CLIs.
