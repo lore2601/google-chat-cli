@@ -5,7 +5,7 @@ Thanks for helping improve `gchat`!
 ## Development setup
 
 ```bash
-git clone git@github.com:lore2601/google-chat-cli.git
+git clone git@github.com:rolench/google-chat-cli.git
 cd google-chat-cli
 uv sync                     # creates .venv with runtime + dev dependencies
 uv run gchat --help
@@ -54,7 +54,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:
 ### Enabling PyPI publishing (one-time)
 
 1. On PyPI, add a *pending trusted publisher*: project `google-chat-cli`, owner
-   `lore2601`, repository `google-chat-cli`, workflow `release.yml`, environment `pypi`.
+   `rolench`, repository `google-chat-cli`, workflow `release.yml`, environment `pypi`.
 2. In GitHub → Settings → Environments, create the environment `pypi`. Optionally
    require reviewers.
 3. In GitHub → Settings → Variables → Actions, add `PYPI_PUBLISH` = `true`.

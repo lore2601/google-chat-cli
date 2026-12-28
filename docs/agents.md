@@ -75,7 +75,7 @@ The repository ships a skill at [`skills/gchat/SKILL.md`](../skills/gchat/SKILL.
 
 - **Claude Code (plugin):**
   ```
-  /plugin marketplace add lore2601/google-chat-cli
+  /plugin marketplace add rolench/google-chat-cli
   /plugin install gchat@google-chat-cli
   ```
 - **Claude Code (manual):** copy `skills/gchat/` to `~/.claude/skills/gchat/`.

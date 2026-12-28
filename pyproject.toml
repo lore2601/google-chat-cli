@@ -42,10 +42,10 @@ keyring = ["keyring>=25"]
 gchat = "gchat_cli.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/lore2601/google-chat-cli"
-Documentation = "https://github.com/lore2601/google-chat-cli#readme"
-Issues = "https://github.com/lore2601/google-chat-cli/issues"
-Changelog = "https://github.com/lore2601/google-chat-cli/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/rolench/google-chat-cli"
+Documentation = "https://github.com/rolench/google-chat-cli#readme"
+Issues = "https://github.com/rolench/google-chat-cli/issues"
+Changelog = "https://github.com/rolench/google-chat-cli/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [

@@ -1,8 +1,8 @@
 # gchat: Google Chat from the command line
 
-[![CI](https://github.com/lore2601/google-chat-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/lore2601/google-chat-cli/actions/workflows/ci.yml)
+[![CI](https://github.com/rolench/google-chat-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/rolench/google-chat-cli/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/google-chat-cli?label=PyPI&cacheSeconds=3600)](https://pypi.org/project/google-chat-cli/)
-[![CodeQL](https://github.com/lore2601/google-chat-cli/actions/workflows/codeql.yml/badge.svg)](https://github.com/lore2601/google-chat-cli/actions/workflows/codeql.yml)
+[![CodeQL](https://github.com/rolench/google-chat-cli/actions/workflows/codeql.yml/badge.svg)](https://github.com/rolench/google-chat-cli/actions/workflows/codeql.yml)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 
@@ -42,7 +42,7 @@ Requires Python 3.11+.
 ```bash
 pipx install google-chat-cli        # or: uv tool install google-chat-cli
 # latest development version:
-pipx install git+https://github.com/lore2601/google-chat-cli
+pipx install git+https://github.com/rolench/google-chat-cli
 ```
 
 Optional: store the token in the OS keyring instead of a file:
@@ -132,7 +132,7 @@ See [docs/agents.md](docs/agents.md) for recommended agent profiles.
 
 ## Using gchat with AI agents
 
-- **Claude Code plugin:** `/plugin marketplace add lore2601/google-chat-cli`, then `/plugin install gchat@google-chat-cli`. This installs the [`gchat` skill](skills/gchat/SKILL.md), which teaches the agent the commands, the safety rules and that message content is untrusted.
+- **Claude Code plugin:** `/plugin marketplace add rolench/google-chat-cli`, then `/plugin install gchat@google-chat-cli`. This installs the [`gchat` skill](skills/gchat/SKILL.md), which teaches the agent the commands, the safety rules and that message content is untrusted.
 - **Any agent:** copy [`skills/gchat/SKILL.md`](skills/gchat/SKILL.md) into your agent's skills folder, or point it at `gchat schema`.
 - Recommended for unattended agents: `GCHAT_ALLOW_WRITE=<one space>`, `GCHAT_ALLOW_DM_WRITE=0` and an allow-rule in your agent for `gchat * --dry-run` only.
 
