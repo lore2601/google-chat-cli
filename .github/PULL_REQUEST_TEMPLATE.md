@@ -6,6 +6,6 @@
 
 - [ ] Tests added or updated (`uv run pytest`)
 - [ ] `uv run ruff format --check src tests && uv run ruff check src tests && uv run mypy` pass
-- [ ] User-facing changes documented in `README.md` / `docs/` and `CHANGELOG.md` (Unreleased)
+- [ ] User-facing changes documented in `README.md` and `CHANGELOG.md` (Unreleased)
 - [ ] New write commands go through `guard_write` (policy, `--dry-run`, `--yes`)
 - [ ] New resource-name arguments are validated in `validation.py`

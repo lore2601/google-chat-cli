@@ -1,8 +1,8 @@
 # gchat: Google Chat from the command line
 
-[![CI](https://github.com/lore2601/google-chat-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/lore2601/google-chat-cli/actions/workflows/ci.yml)
+[![CI](https://github.com/rolench/google-chat-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/rolench/google-chat-cli/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/google-chat-cli?label=PyPI&cacheSeconds=3600)](https://pypi.org/project/google-chat-cli/)
-[![CodeQL](https://github.com/lore2601/google-chat-cli/actions/workflows/codeql.yml/badge.svg)](https://github.com/lore2601/google-chat-cli/actions/workflows/codeql.yml)
+[![CodeQL](https://github.com/rolench/google-chat-cli/actions/workflows/codeql.yml/badge.svg)](https://github.com/rolench/google-chat-cli/actions/workflows/codeql.yml)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 
@@ -26,7 +26,7 @@ $ gchat messages reply spaces/AAQAxyz12/messages/k1.k1 --text "Thanks, verified 
 
 | | `gchat` | MCP servers | `gws` (Google Workspace CLI) |
 |---|---|---|---|
-| Zero context cost until used | ✅ plain CLI (an [MCP mode](docs/mcp.md) is there if you need it) | ❌ tool schemas loaded every turn | ✅ |
+| Zero context cost until used | ✅ plain CLI (an [MCP mode](#mcp-server) is there if you need it) | ❌ tool schemas loaded every turn | ✅ |
 | Chat-specific helpers (reply, unread, DM by email, attach) | ✅ | varies | partly (`+send`) |
 | Compact, token-efficient output by default | ✅ `--raw` for full objects | varies | `--fields` |
 | Local safety policy (allowlists, read-only, DM block) | ✅ | some | ❌ |
@@ -42,7 +42,7 @@ Requires Python 3.11+.
 ```bash
 pipx install google-chat-cli        # or: uv tool install google-chat-cli
 # latest development version:
-pipx install git+https://github.com/lore2601/google-chat-cli
+pipx install git+https://github.com/rolench/google-chat-cli
 ```
 
 Optional: store the token in the OS keyring instead of a file:
@@ -54,11 +54,11 @@ export GCHAT_TOKEN_STORE=keyring
 
 ## Set up (5 minutes, once)
 
-The Chat API needs a Google Cloud project with the Chat API enabled and an OAuth **Desktop app** client. The full walkthrough is in **[docs/setup.md](docs/setup.md)**. In short:
+The Chat API needs a Google Cloud project with the Chat API enabled and an OAuth **Desktop app** client.
 
-1. Create or choose a Google Cloud project and enable the **Google Chat API**.
-2. Configure the Chat app (name, avatar, description) in *Chat API → Configuration*. This is required even for user-auth clients.
-3. Configure the OAuth consent screen (Internal for Workspace orgs) and create an OAuth client ID of type **Desktop app**. Download its JSON.
+1. [Create](https://console.cloud.google.com/projectcreate) or choose a Google Cloud project and enable the [**Google Chat API**](https://console.cloud.google.com/apis/library/chat.googleapis.com).
+2. Configure the Chat app (name, avatar, description) in [*Chat API → Configuration*](https://console.cloud.google.com/apis/api/chat.googleapis.com/hangouts-chat). This is required even for user-auth clients. Interactive features can stay off.
+3. Configure the [OAuth consent screen](https://console.cloud.google.com/auth/branding): *Internal* for Workspace organisations. With *External* in Testing mode, add yourself as a test user and log in again every 7 days. Then create an [OAuth client ID](https://console.cloud.google.com/auth/clients) of type **Desktop app**. Download its JSON.
 4. Log in:
 
 ```bash
@@ -67,6 +67,16 @@ gchat auth status
 ```
 
 Scope presets: `readonly`, `default` (read + send, react, mark read) and `full` (adds space/member management). For example: `gchat auth login --scopes readonly`.
+
+Without a browser (SSH, containers), run `gchat auth login --no-browser --port 8765`, forward the port with `ssh -L 8765:localhost:8765 host` and open the printed URL on your computer.
+
+| Error | Fix |
+|---|---|
+| `Google Chat app not found` | Complete step 2. |
+| `Google Chat API has not been used in project …` | Enable the API (step 1). |
+| `insufficient authentication scopes` | `gchat auth login --scopes full`, or the preset that includes the scope. |
+| `invalid_grant`, `Token has been expired or revoked` | Log in again. |
+| `Access blocked: app not approved` | Your Workspace admin must trust the OAuth client (Admin console → Security → API controls). |
 
 ## Commands
 
@@ -89,7 +99,7 @@ Scope presets: `readonly`, `default` (read + send, react, mark read) and `full` 
 | `gchat read-state get\|mark-read SPACE` | Read position, mark as read |
 | `gchat api METHOD PATH [-p JSON] [-b JSON]` | Escape hatch: any Chat REST method |
 | `gchat config show\|init` | Effective policy and file locations |
-| `gchat mcp [--read-only]` | Run as an [MCP server](docs/mcp.md) |
+| `gchat mcp [--read-only]` | Run as an [MCP server](#mcp-server) |
 | `gchat schema [COMMAND]` | Every command, option and exit code as JSON |
 
 Run `gchat COMMAND --help` for details. Text can come from `--text`, from stdin with `--text -`, or from `--text-file`.
@@ -129,27 +139,48 @@ Agents can be steered by what they read, and chat messages are written by other 
 - **Terminal-safe tables.** ANSI escape sequences and control characters in message text are stripped before printing.
 - **Credentials** are stored with `0600` permissions (or in the OS keyring) and are never printed by any command.
 
-See [docs/agents.md](docs/agents.md) for recommended agent profiles.
-
 ## Using gchat with AI agents
 
-- **Claude Code plugin:** `/plugin marketplace add lore2601/google-chat-cli`, then `/plugin install gchat@google-chat-cli`. This installs the [`gchat` skill](skills/gchat/SKILL.md), which teaches the agent the commands, the safety rules and that message content is untrusted.
+- **Claude Code plugin:** `/plugin marketplace add rolench/google-chat-cli`, then `/plugin install gchat@google-chat-cli`. This installs the [`gchat` skill](skills/gchat/SKILL.md), which teaches the agent the commands, the safety rules and that message content is untrusted.
 - **Any agent:** copy [`skills/gchat/SKILL.md`](skills/gchat/SKILL.md) into your agent's skills folder, or point it at `gchat schema`.
-- Recommended for unattended agents: `GCHAT_ALLOW_WRITE=<one space>`, `GCHAT_ALLOW_DM_WRITE=0` and an allow-rule in your agent for `gchat * --dry-run` only.
+- Recommended for unattended agents: `GCHAT_ALLOW_WRITE=<one space>`, `GCHAT_ALLOW_DM_WRITE=0` and an allow-rule in your agent for `gchat * --dry-run` only. For an agent that only reads, log in with `--scopes readonly` and set `GCHAT_READ_ONLY=1`.
 
 ## MCP server
 
-The same commands are available as an [MCP](https://modelcontextprotocol.io/) server, for Claude Code, Claude Desktop, OpenAI Codex, Google Antigravity, Gemini CLI, Cursor and other clients:
+> **Experimental, on the `mcp` branch only.** It is not in the released package, and it has only been checked with automated tests: nobody has used it with a real client or a real account yet. Please [report](https://github.com/rolench/google-chat-cli/issues) what does not work.
+
+The same commands are available as a local [MCP](https://modelcontextprotocol.io/) server, for clients that do not run shell commands:
 
 ```bash
-pipx install --force "google-chat-cli[mcp]"
+pipx install --force "google-chat-cli[mcp] @ git+https://github.com/rolench/google-chat-cli@mcp"
 claude mcp add --scope user gchat -- gchat mcp      # Claude Code
-codex mcp add gchat -- gchat mcp                    # OpenAI Codex
 ```
 
-Writing tools keep the same policy and need `yes=true`; `gchat mcp --read-only` leaves them out. **[docs/mcp.md](docs/mcp.md)** has the setup for every client, the list of tools and how it works.
+For Claude Desktop and others, add a stdio server with command `gchat` (its full path) and argument `mcp`. Writing tools keep the same policy and need `yes=true`; `gchat mcp --read-only` leaves them out. `gchat mcp --list-tools` prints the tools. If an agent can run shell commands, the skill is enough.
 
-To use it from claude.ai, ChatGPT or another computer, `gchat mcp --http` runs on a server, with authentication. It never uses credentials stored there: each person signs in with their own Google account. See **[docs/mcp-remote.md](docs/mcp-remote.md)**.
+### Remote server
+
+`gchat mcp --http` (extra `remote`, or the [`Dockerfile`](Dockerfile)) serves the tools over HTTP. It does not listen beyond localhost without authentication. Each person signs in with their own Google account and reaches only their own chats. There is no shared token, because it would not say who is calling, and credentials stored on the server are never used.
+
+| Variable | Value |
+|---|---|
+| `GCHAT_MCP_OAUTH` | `google` |
+| `GCHAT_MCP_OAUTH_CLIENT_ID`, `GCHAT_MCP_OAUTH_CLIENT_SECRET` | An OAuth client of type *Web application*, in the project of [Set up](#set-up-5-minutes-once), with redirect URI `https://YOUR-HOST/auth/callback` |
+| `GCHAT_MCP_ALLOWED_USERS` | Who may use it: e-mail addresses, separated by commas |
+| `GCHAT_MCP_PUBLIC_URL` | `https://YOUR-HOST` |
+
+In *Google Auth Platform → Data access* add `openid`, `userinfo.email` and the permissions of the `readonly` preset; without `--read-only`, those of `default` plus `chat.spaces.create`. With a work account, ask your administrator first.
+
+With the variables in `mcp.env` (`chmod 600`):
+
+```bash
+docker build -t gchat-mcp "https://github.com/rolench/google-chat-cli.git#mcp"
+docker run -d --name gchat-mcp --restart unless-stopped --env-file mcp.env \
+  -p 127.0.0.1:8000:8000 -v gchat-data:/data gchat-mcp --read-only
+caddy reverse-proxy --from YOUR-HOST --to 127.0.0.1:8000     # HTTPS
+```
+
+In claude.ai, *Customize → Connectors*, add `https://YOUR-HOST/mcp` and sign in.
 
 ## Configuration reference
 

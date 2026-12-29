@@ -9,10 +9,16 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - MCP mode: `gchat mcp` serves the CLI as a stdio MCP server for Claude, Codex, Antigravity,
-  Gemini CLI and other clients, with `--read-only`. It needs the new `mcp` extra. See `docs/mcp.md`.
+  Gemini CLI and other clients, with `--read-only`. It needs the new `mcp` extra.
 - Remote MCP server: `gchat mcp --http` serves the tools over HTTP with FastMCP, with
   authentication, and never uses credentials stored on the server. It needs the new `remote` extra;
-  a `Dockerfile` is included. See `docs/mcp-remote.md`.
+  a `Dockerfile` is included.
+
+## [0.1.3] - 2026-12-28
+
+### Changed
+
+- Project links now point to the new GitHub username, `rolench`.
 
 ## [0.1.2] - 2026-12-20
 
@@ -50,7 +56,8 @@ All notable changes to this project are documented here. The format follows
 - Retries with exponential backoff on 429/5xx.
 - Agent skill (`skills/gchat/SKILL.md`) and Claude Code plugin marketplace manifest.
 
-[Unreleased]: https://github.com/lore2601/google-chat-cli/compare/v0.1.2...HEAD
-[0.1.2]: https://github.com/lore2601/google-chat-cli/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/lore2601/google-chat-cli/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/lore2601/google-chat-cli/releases/tag/v0.1.0
+[Unreleased]: https://github.com/rolench/google-chat-cli/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/rolench/google-chat-cli/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/rolench/google-chat-cli/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/rolench/google-chat-cli/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/rolench/google-chat-cli/releases/tag/v0.1.0

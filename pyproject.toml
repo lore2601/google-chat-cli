@@ -46,10 +46,10 @@ remote = ["fastmcp>=4.2,<5"]
 gchat = "gchat_cli.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/lore2601/google-chat-cli"
-Documentation = "https://github.com/lore2601/google-chat-cli#readme"
-Issues = "https://github.com/lore2601/google-chat-cli/issues"
-Changelog = "https://github.com/lore2601/google-chat-cli/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/rolench/google-chat-cli"
+Documentation = "https://github.com/rolench/google-chat-cli#readme"
+Issues = "https://github.com/rolench/google-chat-cli/issues"
+Changelog = "https://github.com/rolench/google-chat-cli/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
@@ -70,7 +70,7 @@ path = "src/gchat_cli/__init__.py"
 packages = ["src/gchat_cli"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "docs", "skills", "README.md", "CHANGELOG.md", "LICENSE"]
+include = ["src", "tests", "skills", "README.md", "CHANGELOG.md", "LICENSE"]
 
 [tool.ruff]
 line-length = 100

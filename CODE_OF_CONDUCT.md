@@ -7,6 +7,6 @@ In short: be respectful, welcoming and constructive. Harassment, discrimination 
 personal attacks are not tolerated.
 
 Report unacceptable behaviour privately to the maintainer through a
-[GitHub Security Advisory](https://github.com/lore2601/google-chat-cli/security/advisories/new)
-or by contacting [@lore2601](https://github.com/lore2601). All reports are handled
+[GitHub Security Advisory](https://github.com/rolench/google-chat-cli/security/advisories/new)
+or by contacting [@rolench](https://github.com/rolench). All reports are handled
 confidentially.
