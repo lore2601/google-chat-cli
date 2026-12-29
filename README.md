@@ -144,6 +144,10 @@ Agents can be steered by what they read, and chat messages are written by other 
 - **Any agent:** copy [`skills/gchat/SKILL.md`](skills/gchat/SKILL.md) into your agent's skills folder, or point it at `gchat schema`.
 - Recommended for unattended agents: `GCHAT_ALLOW_WRITE=<one space>`, `GCHAT_ALLOW_DM_WRITE=0` and an allow-rule in your agent for `gchat * --dry-run` only. For an agent that only reads, log in with `--scopes readonly` and set `GCHAT_READ_ONLY=1`.
 
+## MCP server
+
+An experimental [MCP](https://modelcontextprotocol.io/) server, local and remote, lives in the [`mcp` branch](https://github.com/rolench/google-chat-cli/tree/mcp) with its own instructions. It is not in the released package, and it has not been tried in real use yet.
+
 ## Configuration reference
 
 | Variable | Purpose |
