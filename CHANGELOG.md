@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-29
+
+### Changed
+
+- The setup guide is now in the README, with the common errors, and `docs/` is gone. The message about
+  a missing OAuth client points there.
+
 ## [0.1.3] - 2026-12-28
 
 ### Changed
@@ -48,7 +55,8 @@ All notable changes to this project are documented here. The format follows
 - Retries with exponential backoff on 429/5xx.
 - Agent skill (`skills/gchat/SKILL.md`) and Claude Code plugin marketplace manifest.
 
-[Unreleased]: https://github.com/rolench/google-chat-cli/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/rolench/google-chat-cli/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/rolench/google-chat-cli/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/rolench/google-chat-cli/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/rolench/google-chat-cli/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/rolench/google-chat-cli/compare/v0.1.0...v0.1.1
