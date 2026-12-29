@@ -195,7 +195,7 @@ def _client_config(env: Mapping[str, str]) -> dict[str, Any]:
             hint=(
                 "Create a 'Desktop app' OAuth client in Google Cloud Console and save the JSON "
                 f"as {path} (or pass --client-secrets / set GCHAT_CLIENT_ID and "
-                "GCHAT_CLIENT_SECRET). See docs/setup.md."
+                'GCHAT_CLIENT_SECRET). See "Set up" in the README.'
             ),
         )
     try:

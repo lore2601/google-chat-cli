@@ -35,7 +35,7 @@ Unit tests never touch the network: HTTP is mocked with
 - **Keep default output compact** (`views.py`). Expose full objects only with `--raw`.
 - Add a dedicated command only when it adds value over `gchat api` (validation,
   multi-step logic, friendlier inputs).
-- Update `README.md`, `docs/`, `skills/gchat/SKILL.md` and `CHANGELOG.md` (Unreleased)
+- Update `README.md`, `skills/gchat/SKILL.md` and `CHANGELOG.md` (Unreleased)
   for user-facing changes.
 
 ## Commit messages
